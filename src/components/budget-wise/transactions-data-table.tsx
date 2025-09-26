@@ -31,7 +31,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
 import {
   Table,
   TableBody,
@@ -244,14 +243,6 @@ export function TransactionsDataTable({ data, onDeleteTransaction, onDeleteSelec
   return (
     <div className="w-full">
       <div className="flex items-center py-4 gap-2">
-        <Input
-            placeholder="Filter by category..."
-            value={(table.getColumn('category')?.getFilterValue() as string) ?? ''}
-            onChange={(event) =>
-                table.getColumn('category')?.setFilterValue(event.target.value)
-            }
-            className="max-w-sm"
-        />
         <Select
             value={(table.getColumn('type')?.getFilterValue() as string) ?? 'all'}
             onValueChange={(value) => {
@@ -271,6 +262,7 @@ export function TransactionsDataTable({ data, onDeleteTransaction, onDeleteSelec
                 <SelectItem value="expense">Expense</SelectItem>
             </SelectContent>
         </Select>
+        <div className="flex-grow" />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" className="ml-auto">
