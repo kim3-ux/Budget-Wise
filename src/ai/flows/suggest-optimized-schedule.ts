@@ -24,7 +24,7 @@ const ConstraintSchema = z.object({
   duration: z.number().describe('Duration of the constraint in minutes.'),
 });
 
-const SuggestOptimizedScheduleInputSchema = z.object({
+export const SuggestOptimizedScheduleInputSchema = z.object({
   tasks: z.array(TaskSchema).describe('Array of tasks to schedule.'),
   constraints: z.array(ConstraintSchema).describe('Array of time constraints.'),
 });
@@ -37,7 +37,7 @@ const ScheduledTaskSchema = TaskSchema.extend({
   startTime: z.string().describe('Start time of the scheduled task (e.g., 9:00 AM).'),
 });
 
-const SuggestOptimizedScheduleOutputSchema = z.object({
+export const SuggestOptimizedScheduleOutputSchema = z.object({
   schedule: z.array(ScheduledTaskSchema).describe('Optimized schedule of tasks.'),
   contextualTips: z
     .array(z.string())
@@ -47,12 +47,6 @@ const SuggestOptimizedScheduleOutputSchema = z.object({
 export type SuggestOptimizedScheduleOutput = z.infer<
   typeof SuggestOptimizedScheduleOutputSchema
 >;
-
-export async function suggestOptimizedSchedule(
-  input: SuggestOptimizedScheduleInput
-): Promise<SuggestOptimizedScheduleOutput> {
-  return suggestOptimizedScheduleFlow(input);
-}
 
 const prompt = ai.definePrompt({
   name: 'suggestOptimizedSchedulePrompt',
@@ -89,3 +83,9 @@ const suggestOptimizedScheduleFlow = ai.defineFlow(
     return output!;
   }
 );
+
+export async function suggestOptimizedSchedule(
+  input: SuggestOptimizedScheduleInput
+): Promise<SuggestOptimizedScheduleOutput> {
+  return suggestOptimizedScheduleFlow(input);
+}

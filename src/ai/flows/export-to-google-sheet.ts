@@ -105,7 +105,7 @@ const writeToSheetTool = ai.defineTool(
   }
 );
 
-export const exportToGoogleSheet = ai.defineFlow(
+const exportToGoogleSheetFlow = ai.defineFlow(
   {
     name: 'exportToGoogleSheetFlow',
     inputSchema: ExportToGoogleSheetInputSchema,
@@ -115,3 +115,9 @@ export const exportToGoogleSheet = ai.defineFlow(
     return await writeToSheetTool(input);
   }
 );
+
+export async function exportToGoogleSheet(
+  input: ExportToGoogleSheetInput
+): Promise<ExportToGoogleSheetOutput> {
+  return exportToGoogleSheetFlow(input);
+}
