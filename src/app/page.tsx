@@ -12,10 +12,10 @@ import * as XLSX from 'xlsx';
 
 
 const initialTransactions: Transaction[] = [
-  { id: uuidv4(), description: 'Initial Deposit', amount: 1500, type: 'income', date: new Date().toISOString(), category: 'Income' },
-  { id: uuidv4(), description: 'Groceries', amount: 75.50, type: 'expense', date: new Date().toISOString(), category: 'Food' },
-  { id: uuidv4(), description: 'Gasoline', amount: 40.00, type: 'expense', date: new Date().toISOString(), category: 'Transport' },
-  { id: uuidv4(), description: 'Freelance Gig', amount: 300, type: 'income', date: new Date().toISOString(), category: 'Income' },
+  { id: '1', description: 'Initial Deposit', amount: 1500, type: 'income', date: '2024-01-01T12:00:00.000Z', category: 'Income' },
+  { id: '2', description: 'Groceries', amount: 75.50, type: 'expense', date: '2024-01-02T12:00:00.000Z', category: 'Food' },
+  { id: '3', description: 'Gasoline', amount: 40.00, type: 'expense', date: '2024-01-03T12:00:00.000Z', category: 'Transport' },
+  { id: '4', description: 'Freelance Gig', amount: 300, type: 'income', date: '2024-01-04T12:00:00.000Z', category: 'Income' },
 ];
 
 export default function BudgetWisePage() {
