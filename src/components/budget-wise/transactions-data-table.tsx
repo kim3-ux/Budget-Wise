@@ -116,7 +116,10 @@ export const columns = (
   {
     accessorKey: 'category',
     header: 'Category',
-    cell: ({ row }) => <Badge variant="secondary">{row.getValue('category')}</Badge>
+    cell: ({ row }) => <Badge variant="secondary">{row.getValue('category')}</Badge>,
+    filterFn: (row, id, value) => {
+      return value.includes(row.getValue(id));
+    }
   },
   {
     accessorKey: 'type',
@@ -241,6 +244,33 @@ export function TransactionsDataTable({ data, onDeleteTransaction, onDeleteSelec
   return (
     <div className="w-full">
       <div className="flex items-center py-4 gap-2">
+        <Input
+            placeholder="Filter by category..."
+            value={(table.getColumn('category')?.getFilterValue() as string) ?? ''}
+            onChange={(event) =>
+                table.getColumn('category')?.setFilterValue(event.target.value)
+            }
+            className="max-w-sm"
+        />
+        <Select
+            value={(table.getColumn('type')?.getFilterValue() as string) ?? 'all'}
+            onValueChange={(value) => {
+                if (value === 'all') {
+                    table.getColumn('type')?.setFilterValue(undefined)
+                } else {
+                    table.getColumn('type')?.setFilterValue(value)
+                }
+            }}
+        >
+            <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Filter by type" />
+            </SelectTrigger>
+            <SelectContent>
+                <SelectItem value="all">All Types</SelectItem>
+                <SelectItem value="income">Income</SelectItem>
+                <SelectItem value="expense">Expense</SelectItem>
+            </SelectContent>
+        </Select>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" className="ml-auto">
@@ -300,44 +330,10 @@ export function TransactionsDataTable({ data, onDeleteTransaction, onDeleteSelec
                     <TableHead key={header.id}>
                       {header.isPlaceholder
                         ? null
-                        : <div>
-                            {flexRender(
-                              header.column.columnDef.header,
-                              header.getContext()
-                            )}
-                            {header.column.getCanFilter() && header.id !== 'type' ? (
-                              <div>
-                                <Input
-                                  placeholder={`Filter...`}
-                                  value={(header.column.getFilterValue() as string) ?? ''}
-                                  onChange={event => header.column.setFilterValue(event.target.value)}
-                                  className="max-w-sm"
-                                />
-                              </div>
-                            ) : null}
-                            {header.id === 'type' ? (
-                                <Select
-                                  value={(header.column.getFilterValue() as string) ?? 'all'}
-                                  onValueChange={(value) => {
-                                      if (value === 'all') {
-                                        header.column.setFilterValue(undefined)
-                                      } else {
-                                        header.column.setFilterValue(value)
-                                      }
-                                  }}
-                                >
-                                  <SelectTrigger>
-                                    <SelectValue placeholder="Filter by type" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="all">All</SelectItem>
-                                    <SelectItem value="income">Income</SelectItem>
-                                    <SelectItem value="expense">Expense</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                            ): null}
-                          </div>
-                      }
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )}
                     </TableHead>
                   );
                 })}
