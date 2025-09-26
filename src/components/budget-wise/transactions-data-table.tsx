@@ -53,6 +53,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('en-US', {
@@ -240,16 +241,6 @@ export function TransactionsDataTable({ data, onDeleteTransaction, onDeleteSelec
   return (
     <div className="w-full">
       <div className="flex items-center py-4 gap-2">
-        <Input
-          placeholder="Filter by description..."
-          value={
-            (table.getColumn('description')?.getFilterValue() as string) ?? ''
-          }
-          onChange={event =>
-            table.getColumn('description')?.setFilterValue(event.target.value)
-          }
-          className="max-w-sm"
-        />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" className="ml-auto">
@@ -309,10 +300,44 @@ export function TransactionsDataTable({ data, onDeleteTransaction, onDeleteSelec
                     <TableHead key={header.id}>
                       {header.isPlaceholder
                         ? null
-                        : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
+                        : <div>
+                            {flexRender(
+                              header.column.columnDef.header,
+                              header.getContext()
+                            )}
+                            {header.column.getCanFilter() && header.id !== 'type' ? (
+                              <div>
+                                <Input
+                                  placeholder={`Filter...`}
+                                  value={(header.column.getFilterValue() as string) ?? ''}
+                                  onChange={event => header.column.setFilterValue(event.target.value)}
+                                  className="max-w-sm"
+                                />
+                              </div>
+                            ) : null}
+                            {header.id === 'type' ? (
+                                <Select
+                                  value={(header.column.getFilterValue() as string) ?? 'all'}
+                                  onValueChange={(value) => {
+                                      if (value === 'all') {
+                                        header.column.setFilterValue(undefined)
+                                      } else {
+                                        header.column.setFilterValue(value)
+                                      }
+                                  }}
+                                >
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Filter by type" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="all">All</SelectItem>
+                                    <SelectItem value="income">Income</SelectItem>
+                                    <SelectItem value="expense">Expense</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                            ): null}
+                          </div>
+                      }
                     </TableHead>
                   );
                 })}
@@ -339,7 +364,7 @@ export function TransactionsDataTable({ data, onDeleteTransaction, onDeleteSelec
             ) : (
               <TableRow>
                 <TableCell
-                  colSpan={columns.length}
+                  colSpan={columns(onDeleteTransaction).length}
                   className="h-24 text-center"
                 >
                   No results.
