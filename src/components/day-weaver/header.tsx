@@ -1,6 +1,6 @@
 'use client';
 
-import { BrainCircuit, Loader2 } from 'lucide-react';
+import { BrainCircuit, Loader2, FileUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 
@@ -8,9 +8,11 @@ type HeaderProps = {
   progress: number;
   onWeave: () => void;
   weaving: boolean;
+  onExport: () => void;
+  exporting: boolean;
 };
 
-export function Header({ progress, onWeave, weaving }: HeaderProps) {
+export function Header({ progress, onWeave, weaving, onExport, exporting }: HeaderProps) {
   return (
     <header className="flex items-center justify-between p-4 border-b border-border bg-card/50 backdrop-blur-sm">
       <div className="flex items-center gap-3">
@@ -26,6 +28,19 @@ export function Header({ progress, onWeave, weaving }: HeaderProps) {
         </div>
       </div>
       <div className="flex items-center gap-4">
+        <Button onClick={onExport} disabled={exporting}>
+          {exporting ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Exporting...
+            </>
+          ) : (
+            <>
+              <FileUp className="mr-2 h-4 w-4" />
+              Export to Sheet
+            </>
+          )}
+        </Button>
         <Button onClick={onWeave} disabled={weaving}>
           {weaving ? (
             <>

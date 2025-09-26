@@ -2,7 +2,8 @@
 
 import { suggestOptimizedSchedule, SuggestOptimizedScheduleInput } from '@/ai/flows/suggest-optimized-schedule';
 import { receiveContextualTips, ContextualTipsInput } from '@/ai/flows/receive-contextual-tips';
-import type { Task } from './types';
+import { exportToGoogleSheet, ExportToGoogleSheetInput } from '@/ai/flows/export-to-google-sheet';
+import type { Task, ScheduledTask } from './types';
 
 export async function getOptimizedSchedule(
   tasks: Omit<Task, 'completed'>[],
@@ -24,4 +25,15 @@ export async function getContextualTipsForTask(
     userLocation,
   };
   return await receiveContextualTips(input);
+}
+
+export async function exportToSheet(
+  tasks: ScheduledTask[],
+  spreadsheetId: string
+): Promise<any> {
+  const input: ExportToGoogleSheetInput = {
+    tasks,
+    spreadsheetId,
+  };
+  return await exportToGoogleSheet(input);
 }
