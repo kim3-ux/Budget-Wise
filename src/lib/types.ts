@@ -6,6 +6,7 @@ export interface Transaction {
   amount: number;
   type: TransactionType;
   date: string; // ISO 8601 date string
+  category?: string;
 }
 
 export type CategorizedTransaction = Transaction & {

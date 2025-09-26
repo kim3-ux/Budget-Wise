@@ -21,12 +21,12 @@ const formatCurrency = (amount: number) => {
 
 export default function TransactionList({ transactions, onDeleteTransaction }: TransactionListProps) {
   return (
-    <Card className="flex flex-col h-full">
+    <Card className="h-full">
       <CardHeader>
         <CardTitle>Recent Transactions</CardTitle>
       </CardHeader>
-      <CardContent className="flex-1 overflow-hidden">
-        <ScrollArea className="h-full">
+      <CardContent>
+        <ScrollArea className="h-[400px]">
             {transactions.length > 0 ? (
             <div className="space-y-4">
                 {transactions.map(tx => (
@@ -53,6 +53,7 @@ export default function TransactionList({ transactions, onDeleteTransaction }: T
                             {tx.type === 'income' ? '+' : '-'}
                             {formatCurrency(tx.amount)}
                         </p>
+                         {tx.category && <Badge variant="secondary" className="mr-4 hidden md:inline-block">{tx.category}</Badge>}
                         <Button
                             variant="ghost"
                             size="icon"
