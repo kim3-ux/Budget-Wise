@@ -1,13 +1,13 @@
-export type TaskPriority = 'low' | 'medium' | 'high';
+export type TransactionType = 'income' | 'expense';
 
-export interface Task {
+export interface Transaction {
   id: string;
   description: string;
-  estimatedTime: number; // in minutes
-  priority: TaskPriority;
-  completed: boolean;
+  amount: number;
+  type: TransactionType;
+  date: string; // ISO 8601 date string
 }
 
-export interface ScheduledTask extends Task {
-  startTime: string; // e.g., "09:00"
-}
+export type CategorizedTransaction = Transaction & {
+  category: string;
+};

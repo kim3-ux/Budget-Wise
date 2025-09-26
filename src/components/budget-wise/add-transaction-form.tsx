@@ -31,32 +31,32 @@ import {
   DialogFooter,
   DialogClose,
 } from '@/components/ui/dialog';
-import type { TaskPriority } from '@/lib/types';
+import type { TransactionType } from '@/lib/types';
 import { useState } from 'react';
 
 const formSchema = z.object({
-  description: z.string().min(3, 'Description must be at least 3 characters.'),
-  estimatedTime: z.coerce.number().min(5, 'Estimated time must be at least 5 minutes.'),
-  priority: z.enum(['low', 'medium', 'high']),
+  description: z.string().min(2, 'Description must be at least 2 characters.'),
+  amount: z.coerce.number().positive('Amount must be a positive number.'),
+  type: z.enum(['income', 'expense']),
 });
 
-type AddTaskFormProps = {
-  onAddTask: (data: z.infer<typeof formSchema>) => void;
+type AddTransactionFormProps = {
+  onAddTransaction: (data: z.infer<typeof formSchema>) => void;
 };
 
-export default function AddTaskForm({ onAddTask }: AddTaskFormProps) {
+export default function AddTransactionForm({ onAddTransaction }: AddTransactionFormProps) {
   const [isOpen, setIsOpen] = useState(false);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       description: '',
-      estimatedTime: 30,
-      priority: 'medium',
+      amount: 0,
+      type: 'expense',
     },
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    onAddTask(values);
+    onAddTransaction(values);
     form.reset();
     setIsOpen(false);
   }
@@ -66,14 +66,14 @@ export default function AddTaskForm({ onAddTask }: AddTaskFormProps) {
       <DialogTrigger asChild>
         <Button variant="default" size="lg" className="w-full">
           <PlusCircle className="mr-2 h-5 w-5" />
-          Add New Task
+          Add Transaction
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Add a new task</DialogTitle>
+          <DialogTitle>Add a new transaction</DialogTitle>
           <DialogDescription>
-            What do you want to accomplish? Add it to your inbox to schedule it later.
+            Enter the details of your income or expense.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -83,9 +83,9 @@ export default function AddTaskForm({ onAddTask }: AddTaskFormProps) {
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Task Description</FormLabel>
+                  <FormLabel>Description</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Finish project proposal" {...field} />
+                    <Input placeholder="e.g., Groceries, Salary" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -94,12 +94,15 @@ export default function AddTaskForm({ onAddTask }: AddTaskFormProps) {
             <div className="grid grid-cols-2 gap-4">
               <FormField
                 control={form.control}
-                name="estimatedTime"
+                name="amount"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Time (minutes)</FormLabel>
+                    <FormLabel>Amount</FormLabel>
                     <FormControl>
-                      <Input type="number" step="5" {...field} />
+                       <div className="relative">
+                        <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span>
+                        <Input type="number" step="0.01" className="pl-7" {...field} />
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -107,20 +110,19 @@ export default function AddTaskForm({ onAddTask }: AddTaskFormProps) {
               />
               <FormField
                 control={form.control}
-                name="priority"
+                name="type"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Priority</FormLabel>
+                    <FormLabel>Type</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select priority" />
+                          <SelectValue placeholder="Select type" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="high">High</SelectItem>
-                        <SelectItem value="medium">Medium</SelectItem>
-                        <SelectItem value="low">Low</SelectItem>
+                        <SelectItem value="expense">Expense</SelectItem>
+                        <SelectItem value="income">Income</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -132,7 +134,7 @@ export default function AddTaskForm({ onAddTask }: AddTaskFormProps) {
               <DialogClose asChild>
                 <Button type="button" variant="secondary">Cancel</Button>
               </DialogClose>
-              <Button type="submit">Add Task</Button>
+              <Button type="submit">Add Transaction</Button>
             </DialogFooter>
           </form>
         </Form>
