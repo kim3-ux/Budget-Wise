@@ -11,16 +11,16 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-export const ContextualTipsInputSchema = z.object({
+const ContextualTipsInputSchema = z.object({
   taskDescription: z.string().describe('The description of the task for which to provide contextual tips.'),
-  userLocation: z.string().optional().describe('The user\u2019s current location, if available.'),
+  userLocation: z.string().optional().describe('The user’s current location, if available.'),
 });
 export type ContextualTipsInput = z.infer<typeof ContextualTipsInputSchema>;
 
-export const ContextualTipsOutputSchema = z.object({
+const ContextualTipsOutputSchema = z.object({
   suggestedLocation: z.string().optional().describe('A suggested nearby location relevant to the task.'),
   suggestedApp: z.string().optional().describe('A suggested external app that could enhance the task.'),
-  reasoning: z.string().describe('The AI\u2019s reasoning for the suggestions.'),
+  reasoning: z.string().describe('The AI’s reasoning for the suggestions.'),
 });
 export type ContextualTipsOutput = z.infer<typeof ContextualTipsOutputSchema>;
 

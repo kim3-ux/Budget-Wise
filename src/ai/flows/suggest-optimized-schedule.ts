@@ -24,7 +24,7 @@ const ConstraintSchema = z.object({
   duration: z.number().describe('Duration of the constraint in minutes.'),
 });
 
-export const SuggestOptimizedScheduleInputSchema = z.object({
+const SuggestOptimizedScheduleInputSchema = z.object({
   tasks: z.array(TaskSchema).describe('Array of tasks to schedule.'),
   constraints: z.array(ConstraintSchema).describe('Array of time constraints.'),
 });
@@ -37,7 +37,7 @@ const ScheduledTaskSchema = TaskSchema.extend({
   startTime: z.string().describe('Start time of the scheduled task (e.g., 9:00 AM).'),
 });
 
-export const SuggestOptimizedScheduleOutputSchema = z.object({
+const SuggestOptimizedScheduleOutputSchema = z.object({
   schedule: z.array(ScheduledTaskSchema).describe('Optimized schedule of tasks.'),
   contextualTips: z
     .array(z.string())

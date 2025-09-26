@@ -21,7 +21,7 @@ const TaskSchema = z.object({
   startTime: z.string(),
 });
 
-export const ExportToGoogleSheetInputSchema = z.object({
+const ExportToGoogleSheetInputSchema = z.object({
   tasks: z.array(TaskSchema),
   spreadsheetId: z.string().describe('The ID of the Google Sheet.'),
 });
@@ -29,7 +29,7 @@ export type ExportToGoogleSheetInput = z.infer<
   typeof ExportToGoogleSheetInputSchema
 >;
 
-export const ExportToGoogleSheetOutputSchema = z.object({
+const ExportToGoogleSheetOutputSchema = z.object({
   updatedRange: z.string(),
   updatedRows: z.number(),
   updatedCells: z.number(),
