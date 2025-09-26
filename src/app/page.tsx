@@ -3,24 +3,11 @@
 import { useState, useMemo } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { useToast } from '@/hooks/use-toast';
-import type { Transaction, TransactionType } from '@/lib/types';
+import type { Transaction } from '@/lib/types';
 import { Header } from '@/components/budget-wise/header';
-import AddTransactionForm from '@/components/budget-wise/add-transaction-form';
 import SummaryCards from '@/components/budget-wise/summary-cards';
-import TransactionList from '@/components/budget-wise/transaction-list';
-import { Button } from '@/components/ui/button';
-import { Download, RotateCcw } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { TransactionsDataTable } from '@/components/budget-wise/transactions-data-table';
+import { ActionButtons } from '@/components/budget-wise/action-buttons';
 import * as XLSX from 'xlsx';
 
 
@@ -35,7 +22,7 @@ export default function BudgetWisePage() {
   const [transactions, setTransactions] = useState<Transaction[]>(initialTransactions);
   const { toast } = useToast();
 
-  const handleAddTransaction = (data: { description: string; amount: number; type: TransactionType, date: Date }) => {
+  const handleAddTransaction = (data: { description: string; amount: number; type: 'income' | 'expense', date: Date }) => {
     const newTransaction: Transaction = {
       id: uuidv4(),
       ...data,
@@ -60,6 +47,16 @@ export default function BudgetWisePage() {
         });
     }
   };
+  
+  const handleDeleteSelected = (ids: string[]) => {
+    setTransactions(prev => prev.filter(tx => !ids.includes(tx.id)));
+    toast({
+        title: `${ids.length} Transaction(s) Deleted`,
+        description: "The selected transactions have been removed.",
+        variant: "destructive",
+    });
+  };
+
 
   const handleResetTransactions = () => {
     setTransactions([]);
@@ -100,46 +97,25 @@ export default function BudgetWisePage() {
   }, [transactions]);
 
   return (
-    <div className="flex flex-col h-screen bg-background text-foreground font-body">
+    <div className="flex flex-col min-h-screen bg-background text-foreground font-body">
       <Header />
-      <main className="flex-1 overflow-y-auto">
-        <div className="container mx-auto p-4 md:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+      <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+        <div className="container mx-auto space-y-6">
+          <SummaryCards totalIncome={totalIncome} totalExpenses={totalExpenses} balance={balance} />
           
-          <div className="lg:col-span-2 space-y-6">
-            <SummaryCards totalIncome={totalIncome} totalExpenses={totalExpenses} balance={balance} />
-            <TransactionList transactions={sortedTransactions} onDeleteTransaction={handleDeleteTransaction} />
+          <div className="flex justify-end">
+            <ActionButtons
+              onAddTransaction={handleAddTransaction}
+              onExport={handleExportToExcel}
+              onReset={handleResetTransactions}
+            />
           </div>
 
-          <div className="lg:col-span-1 space-y-4">
-              <AddTransactionForm onAddTransaction={handleAddTransaction} />
-              <Button variant="outline" className="w-full" onClick={handleExportToExcel}>
-                  <Download className="mr-2 h-4 w-4" />
-                  Export to Excel
-              </Button>
-               <AlertDialog>
-                <AlertDialogTrigger asChild>
-                    <Button variant="destructive" className="w-full">
-                        <RotateCcw className="mr-2 h-4 w-4" />
-                        Reset Transactions
-                    </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                        This action cannot be undone. This will permanently delete all
-                        your transaction data.
-                    </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleResetTransactions}>
-                        Continue
-                    </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
-          </div>
+          <TransactionsDataTable 
+            data={sortedTransactions}
+            onDeleteTransaction={handleDeleteTransaction}
+            onDeleteSelected={handleDeleteSelected}
+          />
         </div>
       </main>
     </div>

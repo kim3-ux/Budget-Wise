@@ -70,9 +70,9 @@ export default function AddTransactionForm({ onAddTransaction }: AddTransactionF
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="default" size="lg" className="w-full">
-          <PlusCircle className="mr-2 h-5 w-5" />
-          Add Transaction
+        <Button>
+          <PlusCircle className="mr-2 h-4 w-4" />
+          Add New
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
