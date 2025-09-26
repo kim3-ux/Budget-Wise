@@ -1,6 +1,6 @@
 'use client';
 
-import { BrainCircuit, Loader2, FileUp } from 'lucide-react';
+import { BrainCircuit, Loader2, FileDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 
@@ -36,8 +36,8 @@ export function Header({ progress, onWeave, weaving, onExport, exporting }: Head
             </>
           ) : (
             <>
-              <FileUp className="mr-2 h-4 w-4" />
-              Export to Sheet
+              <FileDown className="mr-2 h-4 w-4" />
+              Download Report
             </>
           )}
         </Button>

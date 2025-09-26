@@ -2,24 +2,14 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import type { Task, ScheduledTask, TaskPriority } from '@/lib/types';
-import { getOptimizedSchedule, exportToSheet } from '@/lib/actions';
+import { getOptimizedSchedule, downloadExcelReport } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Header } from '@/components/day-weaver/header';
 import TaskList from '@/components/day-weaver/task-list';
 import ScheduleView from '@/components/day-weaver/schedule-view';
 import NotificationsManager from '@/components/day-weaver/notifications-manager';
 import { v4 as uuidv4 } from 'uuid';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogFooter,
-} from '@/components/ui/dialog';
 
 const initialTasks: Task[] = [
   { id: '1', description: 'Morning workout session', estimatedTime: 45, priority: 'medium', completed: true },
@@ -51,8 +41,6 @@ export default function DayWeaverPage() {
   const [schedule, setSchedule] = useState<ScheduledTask[]>(initialSchedule);
   const [isWeaving, setIsWeaving] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
-  const [sheetId, setSheetId] = useState('');
-  const [isSheetDialogOpen, setIsSheetDialogOpen] = useState(false);
   const { toast } = useToast();
 
   const handleAddTask = (taskData: { description: string; estimatedTime: number; priority: TaskPriority }) => {
@@ -145,28 +133,34 @@ export default function DayWeaverPage() {
     }
   };
 
-  const handleExportToSheet = async () => {
-    if (!sheetId) {
+  const handleExport = async () => {
+    if (allScheduledTasks.length === 0) {
       toast({
-        title: 'Google Sheet ID is missing',
-        description: 'Please provide a Google Sheet ID to export the report.',
+        title: 'No tasks to export',
+        description: 'Your schedule is empty.',
         variant: 'destructive',
       });
       return;
     }
     setIsExporting(true);
-    setIsSheetDialogOpen(false);
     try {
-      const result = await exportToSheet(allScheduledTasks, sheetId);
+      const excelBuffer = await downloadExcelReport(allScheduledTasks);
+      const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `day-weaver-report-${new Date().toISOString().split('T')[0]}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
       toast({
         title: 'Export Successful',
-        description: `Successfully exported ${result.updatedCells} cells to your Google Sheet.`,
+        description: 'Your schedule has been downloaded as an Excel file.',
       });
     } catch (error) {
-      console.error('Error exporting to sheet:', error);
+      console.error('Error exporting to excel:', error);
       toast({
         title: 'Export Failed',
-        description: 'Could not export the schedule. Please check the Sheet ID and try again.',
+        description: 'Could not export the schedule. Please try again.',
         variant: 'destructive',
       });
     } finally {
@@ -188,7 +182,7 @@ export default function DayWeaverPage() {
         onWeave={handleWeaveSchedule}
         weaving={isWeaving}
         exporting={isExporting}
-        onExport={() => setIsSheetDialogOpen(true)}
+        onExport={handleExport}
       />
       <div className="flex flex-1 overflow-hidden">
         <aside className="w-full md:w-1/3 lg:w-1/4 h-full overflow-y-auto p-4 border-r border-border flex flex-col gap-4">
@@ -199,28 +193,6 @@ export default function DayWeaverPage() {
           <ScheduleView schedule={allScheduledTasks} onToggleComplete={handleToggleComplete} onDeleteTask={handleDeleteTask} />
         </main>
       </div>
-      <Dialog open={isSheetDialogOpen} onOpenChange={setIsSheetDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Export to Google Sheet</DialogTitle>
-            <DialogDescription>
-              Enter the ID of your Google Sheet to export the daily task report. You can find the ID in the sheet's URL.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <Input
-              id="sheetId"
-              placeholder="Google Sheet ID"
-              value={sheetId}
-              onChange={(e) => setSheetId(e.target.value)}
-            />
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsSheetDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleExportToSheet}>Export</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
